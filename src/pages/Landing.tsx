@@ -54,10 +54,10 @@ function MobileCta() {
   );
 }
 
-export default function Landing() {
+export default function Landing({ introReady = true }: { introReady?: boolean }) {
   return (
     <>
-      <Hero />
+      <Hero introReady={introReady} />
       <Proof />
       <Features />
       <HowItWorks />

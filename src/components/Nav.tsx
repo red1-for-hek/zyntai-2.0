@@ -101,7 +101,7 @@ export default function Nav() {
       {/* progress bar */}
       <motion.div
         style={{ scaleX: progress }}
-        className="absolute left-0 top-0 h-[2.5px] w-full origin-left bg-gradient-to-r from-amber-500 via-orange-400 to-amber-300"
+        className="pointer-events-none absolute left-0 top-0 z-[2] h-[3px] w-full origin-left bg-gradient-to-r from-amber-500 via-orange-400 to-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.75)]"
       />
 
       {/* announcement strip */}
@@ -133,10 +133,10 @@ export default function Nav() {
 
       {/* glass bar */}
       <div
-        className={`transition-all duration-500 ${
+        className={`relative z-[1] transition-all duration-500 ${
           scrolled
-            ? "liquid-glass border-b"
-            : "border-b border-transparent bg-transparent"
+            ? "nav-glass border-b"
+            : "nav-glass border-b border-transparent"
         }`}
       >
         <nav className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
@@ -210,7 +210,7 @@ export default function Nav() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -14 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
-            className="liquid-glass mx-4 mt-2 overflow-hidden rounded-2xl lg:hidden"
+            className="nav-glass mx-4 mt-2 overflow-hidden rounded-2xl lg:hidden"
           >
             <div className="flex flex-col p-3">
               {NAV_LINKS.map((l, i) => {

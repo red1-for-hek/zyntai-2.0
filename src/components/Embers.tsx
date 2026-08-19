@@ -27,7 +27,7 @@ export default function Embers({ className = "" }: { className?: string }) {
     let h = 0;
     let raf = 0;
     let embers: Ember[] = [];
-    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -36,7 +36,7 @@ export default function Embers({ className = "" }: { className?: string }) {
       canvas.width = w * DPR;
       canvas.height = h * DPR;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      const count = Math.min(70, Math.floor(w / 22));
+      const count = Math.min(42, Math.floor(w / 32));
       embers = Array.from({ length: count }, () => spawn(true));
     };
 
@@ -65,7 +65,7 @@ export default function Embers({ className = "" }: { className?: string }) {
         ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
         ctx.fillStyle = `hsla(${e.hue}, 96%, 60%, ${e.a * flicker})`;
         ctx.shadowColor = `hsla(${e.hue}, 96%, 55%, ${0.5 * flicker})`;
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 6;
         ctx.fill();
         ctx.shadowBlur = 0;
       }

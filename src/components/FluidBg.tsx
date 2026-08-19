@@ -145,8 +145,12 @@ export default function FluidBg({ className = "" }: { className?: string }) {
     }
 
     const start = performance.now();
-    const loop = () => {
-      frame((performance.now() - start) / 1000);
+    let lastFrame = 0;
+    const loop = (now: number) => {
+      if (now - lastFrame >= 33) {
+        frame((now - start) / 1000);
+        lastFrame = now;
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);

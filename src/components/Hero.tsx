@@ -548,7 +548,7 @@ export function DemoModal({ open, onClose }: { open: boolean; onClose: () => voi
 }
 
 /* ---------- hero ---------- */
-export default function Hero() {
+export default function Hero({ introReady = true }: { introReady?: boolean }) {
   const [demoOpen, setDemoOpen] = useState(false);
   const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
@@ -594,7 +594,7 @@ export default function Hero() {
           <motion.h1
             variants={container}
             initial="hidden"
-            animate="show"
+            animate={introReady ? "show" : "hidden"}
             className="font-display text-[2.75rem] font-bold leading-[1.04] tracking-tight text-zinc-50 sm:text-6xl lg:text-7xl xl:text-[4.9rem]"
           >
             {HEADLINE.map((w, i) => (

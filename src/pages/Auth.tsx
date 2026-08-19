@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Embers from "../components/Embers";
@@ -10,7 +10,7 @@ function FloatingPaths({ position }: { position: number }) {
   const reduce = useReducedMotion();
   const paths = useMemo(
     () =>
-      Array.from({ length: 36 }, (_, i) => ({
+      Array.from({ length: 52 }, (_, i) => ({
         id: i,
         d: `M-${380 - i * 5 * position} -${189 + i * 6}C-${380 - i * 5 * position} -${
           189 + i * 6
@@ -19,7 +19,7 @@ function FloatingPaths({ position }: { position: number }) {
         } ${470 - i * 6} ${684 - i * 5 * position} ${875 - i * 6} ${684 - i * 5 * position} ${
           875 - i * 6
         }`,
-        width: 0.4 + i * 0.028,
+        width: 0.22 + i * 0.009,
         dur: 60 + ((i * 7919) % 50),
         delay: -((i * 137) % 60),
       })),
@@ -113,6 +113,13 @@ const field = {
   }),
 };
 
+const QUOTES = [
+  "Zyntai paid for itself in a weekend. The AI answers before I even see the question.",
+  "I stopped chasing follow-ups and started seeing the orders come back. That changed everything.",
+  "The setup felt simple, but the lift in response time felt like hiring another person.",
+  "Our team got the hours back to focus on customers instead of repeating the same answers.",
+];
+
 export default function Auth({ mode }: { mode: "login" | "signup" }) {
   const reduce = useReducedMotion();
   const signup = mode === "signup";
@@ -120,7 +127,14 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
   const [done, setDone] = useState(false);
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
+  const [quoteIndex, setQuoteIndex] = useState(0);
   const [form, setForm] = useState({ name: "", business: "", email: "", password: "" });
+
+  useEffect(() => {
+    if (reduce) return;
+    const timer = window.setInterval(() => setQuoteIndex((index) => (index + 1) % QUOTES.length), 5200);
+    return () => window.clearInterval(timer);
+  }, [reduce]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -140,9 +154,9 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
   };
 
   return (
-    <main className="relative grid min-h-screen overflow-hidden lg:grid-cols-2">
+    <main className="relative grid h-[100svh] min-h-[100svh] overflow-hidden lg:grid-cols-2">
       {/* ---------- left: paths + quote ---------- */}
-      <div className="relative hidden overflow-hidden border-r border-white/[0.06] bg-char-900/40 lg:flex lg:flex-col lg:p-12">
+      <div className="relative hidden overflow-hidden border-r border-white/[0.06] bg-char-900/40 lg:flex lg:flex-col lg:p-8 xl:p-10">
         <div className="absolute inset-0">
           <FloatingPaths position={1} />
           <FloatingPaths position={-1} />
@@ -160,9 +174,18 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
             transition={{ delay: 0.5, duration: 0.9, ease: EASE as unknown as number[] }}
             className="max-w-md"
           >
-            <p className="font-accent text-3xl italic leading-snug text-zinc-100">
-              “Zyntai paid for itself in a weekend. The AI answers before I even see the question.”
-            </p>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={quoteIndex}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -12 }}
+                transition={{ duration: 0.55, ease: EASE as unknown as number[] }}
+                className="font-accent text-2xl italic leading-snug text-zinc-100 xl:text-3xl"
+              >
+                “{QUOTES[quoteIndex]}”
+              </motion.p>
+            </AnimatePresence>
             <footer className="mt-6 flex items-center gap-3.5">
               <span className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-amber-300 to-orange-500 text-[0.78rem] font-bold text-(--zy-amber-ink) shadow-[0_0_26px_rgba(245,158,11,0.4)]">
                 RH
@@ -184,7 +207,7 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
       </div>
 
       {/* ---------- right: form ---------- */}
-      <div className="relative flex min-h-screen flex-col justify-center p-5 sm:p-8">
+      <div className="relative flex h-[100svh] min-h-0 flex-col justify-center p-4 sm:p-6 lg:p-8">
         <div className="absolute inset-0 grid-lines [mask-image:radial-gradient(70%_60%_at_50%_40%,black,transparent)]" />
         <div className="absolute -right-24 top-10 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgba(245,158,11,0.14),transparent)] blur-2xl" />
         <div className="absolute -left-24 bottom-10 h-80 w-80 rounded-full bg-orange-500/[0.07] blur-3xl" />
@@ -192,21 +215,22 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
 
         <Link
           to="/"
-          className="group absolute left-5 top-24 z-10 flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[0.85rem] font-medium text-zinc-400 backdrop-blur-md transition-all hover:border-amber-400/40 hover:text-amber-300 sm:left-8 lg:top-7"
+          className="group absolute left-4 top-4 z-10 flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[0.8rem] font-medium text-zinc-400 backdrop-blur-md transition-all hover:border-amber-400/40 hover:text-amber-300 sm:left-6 sm:top-6 lg:left-8 lg:top-7"
         >
           <IconArrow className="h-3.5 w-3.5 rotate-180 transition-transform group-hover:-translate-x-0.5" />
           Back home
         </Link>
 
         <div className="relative z-10 mx-auto w-full max-w-md">
-          <div className="mb-8 lg:hidden">
+          <div className="mb-5 lg:hidden">
             <Logo />
           </div>
 
           {/* segmented mode switch */}
-          <div className="glass relative mx-auto mb-7 grid w-fit grid-cols-2 rounded-full p-1.5">
+          <div className="glass relative mx-auto mb-5 grid w-fit grid-cols-2 rounded-full p-1.5">
             <motion.span
-              layoutId="auth-thumb"
+              aria-hidden="true"
+              animate={{ x: signup ? "100%" : 0 }}
               transition={{ type: "spring", stiffness: 380, damping: 32 }}
               className="absolute inset-y-1.5 left-1.5 w-[calc(50%-0.375rem)] rounded-full bg-gradient-to-b from-amber-300 to-amber-500"
             />
@@ -228,7 +252,7 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
             </Link>
           </div>
 
-          <div className="liquid-glass rounded-[1.6rem] p-7 sm:p-9">
+          <div className="liquid-glass mx-auto w-[84%] max-w-[24rem] rounded-[1.35rem] p-5 sm:p-6">
             <AnimatePresence mode="wait">
               {done ? (
                 <motion.div
@@ -285,19 +309,19 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
                     onClick={() => setDone(true)}
                     whileHover={reduce ? undefined : { scale: 1.015 }}
                     whileTap={reduce ? undefined : { scale: 0.985 }}
-                    className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/12 bg-white/[0.06] py-3.5 text-[0.95rem] font-semibold text-zinc-100 backdrop-blur-md transition-colors hover:border-amber-400/40 hover:bg-white/[0.1]"
+                    className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/12 bg-white/[0.06] py-3 text-[0.95rem] font-semibold text-zinc-100 backdrop-blur-md transition-colors hover:border-amber-400/40 hover:bg-white/[0.1]"
                   >
                     <GoogleIcon className="h-4.5 w-4.5" />
                     Continue with Google
                   </motion.button>
 
-                  <div className="my-5 flex items-center gap-3">
+                  <div className="my-4 flex items-center gap-3">
                     <span className="h-px flex-1 bg-white/[0.08]" />
                     <span className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-zinc-600">or with email</span>
                     <span className="h-px flex-1 bg-white/[0.08]" />
                   </div>
 
-                  <form onSubmit={submit} className="space-y-3.5" noValidate>
+                  <form onSubmit={submit} className="space-y-3" noValidate>
                     <AnimatePresence initial={false}>
                       {signup && (
                         <motion.div
@@ -305,7 +329,7 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
                           animate={{ opacity: 1, height: "auto" }}
                           exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
                           transition={{ duration: 0.4, ease: EASE as unknown as number[] }}
-                          className="space-y-3.5 overflow-hidden"
+                          className="space-y-3 overflow-hidden"
                         >
                           <motion.input
                             custom={0}
@@ -402,13 +426,13 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
                       </motion.p>
                     )}
 
-                    <button type="submit" className="btn btn-primary group w-full py-3.5 text-[0.98rem]">
+                    <button type="submit" className="btn btn-primary group w-full py-3 text-[0.98rem]">
                       {signup ? "Start free" : "Log in"}
                       <IconArrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </button>
                   </form>
 
-                  <p className="mt-6 text-center text-[0.88rem] text-zinc-500">
+                  <p className="mt-4 text-center text-[0.84rem] text-zinc-500">
                     {signup ? "Already have an account?" : "Don't have an account?"}{" "}
                     <Link
                       to={signup ? "/login" : "/signup"}
@@ -422,7 +446,16 @@ export default function Auth({ mode }: { mode: "login" | "signup" }) {
             </AnimatePresence>
           </div>
 
-          <p className="mt-6 text-center text-[0.78rem] text-zinc-600">
+          <div className="mt-3 flex justify-center gap-1.5" aria-label="Customer quotes">
+            {QUOTES.map((quote, index) => (
+              <span
+                key={quote}
+                className={`h-1 rounded-full transition-all duration-500 ${index === quoteIndex ? "w-6 bg-amber-300" : "w-1.5 bg-white/20"}`}
+              />
+            ))}
+          </div>
+
+          <p className="mt-4 text-center text-[0.72rem] text-zinc-600">
             Protected by 256-bit encryption · SOC 2 in progress
           </p>
         </div>

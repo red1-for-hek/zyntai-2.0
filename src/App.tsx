@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import Lenis from "lenis";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ThemeProvider, useTheme } from "./lib/theme";
@@ -13,9 +13,9 @@ import Contact from "./pages/Contact";
 import Auth from "./pages/Auth";
 
 /* buttery smooth scrolling + eased anchor navigation */
-function useLenis(reduce: boolean | null) {
+function useLenis(reduce: boolean | null, enabled: boolean) {
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !enabled) return;
     const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     let raf = 0;
     const loop = (t: number) => {
@@ -41,7 +41,7 @@ function useLenis(reduce: boolean | null) {
       lenis.destroy();
       document.removeEventListener("click", onAnchor);
     };
-  }, [reduce]);
+  }, [enabled, reduce]);
 }
 
 /* first-paint curtain */
@@ -50,8 +50,9 @@ function Intro({ done }: { done: boolean }) {
     <motion.div
       initial={{ y: 0 }}
       animate={done ? { y: "-100%" } : {}}
-      transition={{ duration: 0.85, ease: EASE as unknown as number[], delay: 0.15 }}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-char-950"
+      transition={{ duration: 1, ease: EASE as unknown as number[], delay: 0.2 }}
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-[100] flex flex-col items-center justify-center bg-char-950"
     >
       <motion.div
         initial={{ scale: 0.6, opacity: 0 }}
@@ -85,19 +86,22 @@ function Site() {
   const [ready, setReady] = useState(false);
   const reduce = useReducedMotion();
   const { theme } = useTheme();
-  useLenis(reduce);
+  const { pathname } = useLocation();
+  useLenis(reduce, pathname === "/");
 
   useEffect(() => {
-    const t = setTimeout(() => setReady(true), 450);
+    const t = setTimeout(() => setReady(true), 1100);
     return () => clearTimeout(t);
   }, []);
 
   return (
     <div className="relative min-h-screen bg-char-950 text-zinc-200 antialiased">
-      <AnimatePresence>{!ready && <Intro done={ready} />}</AnimatePresence>
+      <AnimatePresence>
+        <Intro done={ready} />
+      </AnimatePresence>
       <Layout>
         <Routes>
-          <Route path="/" element={<Landing />} />
+          <Route path="/" element={<Landing introReady={ready} />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/about" element={<About />} />
